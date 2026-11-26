@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNTIwMjM1OTMyMzc3MDIwNDc0NiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzZjZWNhYjVlNjM4NzI1NGJfaW5kZXguaHRtbC05OTkifSwiZXhwIjoxNzk1NjY4ODY4LCJpYXQiOjE3OTU2NjUyNjgsImFsZyI6IlJTMjU2In0.V0Fke7MPDv3eRd3QSMekdRwLH5Yow8GYdjgy9IdMSFJFPGFDGT_pLSRqH14oUZQ_z2CCWr1DTPivpZEzeGtF8rh4HO5XT4gZxViGLtnOjzo3iwjmCvm2YLsHXXUC90eVSBgaNIyPHfV4xyKIFFAymogJxo8FRBHkBuxM1B-hHcthY2mdaGGLpTesGaCOJj3GDNqFM3t4BzbzDTuS9f13HlX8Kl0BRwxh5YHkF689WH0sGuqtZeUKK3ZKtS65beBzDqrn6eSdoDlln9KNJP-fV6T7ja4MKlg0VNCaoE5t2pMD-XZ9ssHd5udZ4xiHHy7gPWdE0ie7yBX9e1uxFoyCRg","c_6cecab5e6387254b_index.html-999")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gran Rifa Pro Fondos - Maite Angulo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fdf8f6;
+    }
+    /* Animaciones suaves */
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2.5s infinite ease-in-out;
+    }
+    .ticket-btn {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ticket-btn:active {
+      transform: scale(0.92);
+    }
+    /* Personalización de scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-bottom-12{bottom:-3rem}.-left-12{left:-3rem}.-right-12{right:-3rem}.-top-12{top:-3rem}.left-3\.5{left:0.875rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.top-4{top:1rem}.bottom-0{bottom:0px}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.z-40{z-index:40}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mb-2{margin-bottom:0.5rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-48{height:12rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.h-14{height:3.5rem}.h-7{height:1.75rem}.max-h-72{max-height:18rem}.max-h-\[92vh\]{max-height:92vh}.min-h-\[24px\]{min-height:24px}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-1\/3{width:33.333333%}.w-14{width:3.5rem}.w-2\/3{width:66.666667%}.w-7{width:1.75rem}.max-w-2xl{max-width:42rem}.max-w-5xl{max-width:64rem}.max-w-sm{max-width:24rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[200px\]{max-width:200px}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.animate-\[fadeIn_0\.2s_ease-out\]{animation:fadeIn 0.2s ease-out}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-t-xl{border-top-left-radius:0.75rem;border-top-right-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-rose-100{--tw-border-opacity:1;border-color:rgb(255 228 230 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-rose-200\/60{border-color:rgb(254 205 211 / 0.6)}.border-rose-600{--tw-border-opacity:1;border-color:rgb(225 29 72 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-transparent{border-color:transparent}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-300\/20{background-color:rgb(252 211 77 / 0.2)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50\/70{background-color:rgb(255 241 242 / 0.7)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-emerald-900{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-600{--tw-gradient-from:#e11d48 var(--tw-gradient-from-position);--tw-gradient-to:rgb(225 29 72 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-rose-500{--tw-gradient-to:rgb(244 63 94 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f43f5e var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-500{--tw-gradient-to:#f59e0b var(--tw-gradient-to-position)}.to-green-600{--tw-gradient-to:#16a34a var(--tw-gradient-to-position)}.to-slate-800{--tw-gradient-to:#1e293b var(--tw-gradient-to-position)}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-8{padding:2rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2\.5{padding-bottom:0.625rem}.pb-32{padding-bottom:8rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pl-9{padding-left:2.25rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.pb-3{padding-bottom:0.75rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-black{font-weight:900}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-rose-50{--tw-text-opacity:1;color:rgb(255 241 242 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-800\/80{color:rgb(55 48 163 / 0.8)}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-amber-700\/80{color:rgb(180 83 9 / 0.8)}.text-white\/70{color:rgb(255 255 255 / 0.7)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-rose-200{--tw-shadow-color:#fecdd3;--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-200\/60{--tw-shadow-color:rgb(254 205 211 / 0.6);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-200{--tw-shadow-color:#a7f3d0;--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-950\/50{--tw-shadow-color:rgb(2 44 34 / 0.5);--tw-shadow:var(--tw-shadow-colored)}.blur-2xl{--tw-blur:blur(40px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.duration-300{transition-duration:300ms}.selection\:bg-rose-200 *::selection{--tw-bg-opacity:1;background-color:rgb(254 205 211 / var(--tw-bg-opacity, 1))}.selection\:text-rose-900 *::selection{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.selection\:bg-rose-200::selection{--tw-bg-opacity:1;background-color:rgb(254 205 211 / var(--tw-bg-opacity, 1))}.selection\:text-rose-900::selection{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.hover\:border-emerald-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:from-emerald-600:hover{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-rose-600:hover{--tw-gradient-from:#e11d48 var(--tw-gradient-from-position);--tw-gradient-to:rgb(225 29 72 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-amber-600:hover{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.hover\:to-green-700:hover{--tw-gradient-to:#15803d var(--tw-gradient-to-position)}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:text-rose-700:hover{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-emerald-800:hover{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.focus\:border-rose-500:focus{--tw-border-opacity:1;border-color:rgb(244 63 94 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-rose-500\/30:focus{--tw-ring-color:rgb(244 63 94 / 0.3)}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:w-64{width:16rem}.sm\:w-auto{width:auto}.sm\:max-w-\[260px\]{max-width:260px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:gap-2\.5{gap:0.625rem}.sm\:border-l{border-left-width:1px}.sm\:border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:p-4{padding:1rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pl-4{padding-left:1rem}.sm\:text-left{text-align:left}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-7xl{font-size:4.5rem;line-height:1}}@media (min-width: 768px){.md\:w-64{width:16rem}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-10{grid-template-columns:repeat(10, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 1024px){.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}</style></head>
+<body class="text-slate-800 antialiased pb-32 selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Barra Superior -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-rose-200 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="heart-handshake" aria-hidden="true" class="lucide lucide-heart-handshake w-5 h-5"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"></path></svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600 block leading-none">Todos unidos por su tratamiento médico</span>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Gran Rifa Pro Fondos - Maite Angulo</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="shareRaffleWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs sm:text-sm transition border border-emerald-200">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="share-2" aria-hidden="true" class="lucide lucide-share-2 w-4 h-4"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line></svg>
+          <span class="hidden sm:inline">Compartir enlace por WhatsApp</span>
+          <span class="sm:hidden">Compartir</span>
+        </button>
+        <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition shadow-xs">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check w-4 h-4 text-amber-400"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          <span>Panel Organizador</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Principal / Hero -->
+  <section class="max-w-5xl mx-auto px-4 pt-6 pb-4">
+    <div class="bg-gradient-to-br from-rose-600 via-rose-500 to-amber-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-rose-200/60 relative overflow-hidden">
+      <!-- Decoración sutil -->
+      <div class="absolute -right-12 -top-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-48 h-48 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold tracking-wide">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+            <span>Todos unidos por su tratamiento médico</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+            Gran Rifa Pro Fondos para el Tratamiento Médico de Maite Angulo
+          </h2>
+          <p class="text-rose-50 text-sm sm:text-base leading-relaxed">
+            Cada número que adquieras nos acerca más a cubrir los gastos médicos de Maite. Elige tus números favoritos, resérvalos y envíanos tu comprobante por WhatsApp. ¡Muchas gracias de corazón!
+          </p>
+        </div>
+
+        <!-- Tarjeta de Datos Clave -->
+        <div class="bg-white/95 backdrop-blur-md text-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg shrink-0 md:w-64 space-y-3 border border-white">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Valor por número</span>
+            <span class="text-xl font-extrabold text-rose-600">S/ 10.00</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar" aria-hidden="true" class="lucide lucide-calendar w-5 h-5"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-semibold text-slate-400 uppercase block">Fecha del Sorteo</span>
+              <span class="text-sm font-bold text-slate-800">15 de Diciembre de 2026</span>
+            </div>
+          </div>
+          <div class="pt-1">
+            <div class="flex justify-between text-xs font-medium text-slate-500 mb-1">
+              <span>Progreso de tickets</span>
+              <span id="hero-progress-text" class="font-bold text-slate-700">0 / 200 (0%)</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div id="hero-progress-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección de Premios y Medios de Pago -->
+  <section class="max-w-5xl mx-auto px-4 py-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Tarjeta de Premios -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="gift" aria-hidden="true" class="lucide lucide-gift w-4 h-4"><path d="M12 7v14"></path><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"></path><rect x="3" y="7" width="18" height="4" rx="1"></rect></svg>
+            </div>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">Premios del Sorteo</h3>
+          </div>
+          <button onclick="openAdminModal('prizes')" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition">
+            + Editar premios
+          </button>
+        </div>
+
+        <div id="prizes-list-public" class="space-y-2.5">
+          <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-2xl p-4 text-center">
+            <p class="text-xs sm:text-sm font-semibold text-amber-800">Premios por confirmar / Próximamente</p>
+            <p class="text-[11px] text-amber-700/80 mt-0.5">El organizador anunciará los premios muy pronto.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Métodos de Pago e Instrucciones -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wallet" aria-hidden="true" class="lucide lucide-wallet w-4 h-4"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </div>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">¿Cómo participar?</h3>
+          </div>
+        </div>
+
+        <ol class="text-xs sm:text-sm text-slate-600 space-y-2 mb-4">
+          <li class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Selecciona uno o varios números disponibles (<span class="text-emerald-600 font-semibold">verdes/blancos</span>) en la tabla de abajo.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Haz clic en <strong>"Reservar y Enviar por WhatsApp"</strong> e ingresa tu nombre y celular.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Realiza el pago de <strong>S/ 10.00 por número</strong> y envía tu captura al WhatsApp del organizador.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div id="payment-info-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" aria-hidden="true" class="lucide lucide-smartphone w-4 h-4 text-purple-600"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg> Datos para Yape / Plin / Transferencia:
+          </span>
+          <button onclick="copyPaymentInfo()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-3.5 h-3.5"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg> Copiar
+          </button>
+        </div>
+        <p id="public-payment-text" class="text-slate-600 whitespace-pre-line font-medium leading-relaxed">Yape / Plin: (Configurar en Panel Organizador)
+Titular: Familia Maite Angulo
+Costo: S/ 10.00 por número</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Principal de la Grilla de Números -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm">
+      
+      <!-- Encabezado y Leyenda -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Elige tus números de la suerte</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Toca los números disponibles para seleccionarlos (S/ 10.00 c/u)</p>
+        </div>
+
+        <!-- Leyenda de Estados -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+        <!-- Leyenda de Estados y Filtros -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <button type="button" onclick="setGridStatusFilter('all')" id="filter-pill-all" class="filter-pill flex items-center gap-1.5 bg-slate-800 text-white px-3 py-1.5 rounded-xl border border-slate-800 transition">
+            <span>Todos (<span id="count-total">200</span>)</span>
+          </button>
+          <button type="button" onclick="setGridStatusFilter('available')" id="filter-pill-available" class="filter-pill flex items-center gap-1.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-emerald-500"></span>
+            <span>Disponibles (<span id="count-available">200</span>)</span>
+          </button>
+          <button type="button" onclick="setGridStatusFilter('reserved')" id="filter-pill-reserved" class="filter-pill flex items-center gap-1.5 bg-amber-50 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-300 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>Reservados (<span id="count-reserved">0</span>)</span>
+          </button>
+          <button type="button" onclick="setGridStatusFilter('sold')" id="filter-pill-sold" class="filter-pill flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-300 transition">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            <span>Vendidos (<span id="count-sold">0</span>)</span>
+          </button>
+          <div class="flex items-center gap-1.5 bg-rose-50 text-rose-800 px-3 py-1.5 rounded-xl border border-rose-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+            <span>Tu selección (<span id="count-selected">0</span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtro rápido / Buscador de número -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-4">
+        <div class="relative w-full sm:w-64">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" aria-hidden="true" class="lucide lucide-search w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+          <input type="text" id="search-ticket-input" oninput="filterTickets()" placeholder="Buscar número (ej. 007, 025)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition">
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button onclick="selectRandomAvailable()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="dices" aria-hidden="true" class="lucide lucide-dices w-4 h-4"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"></rect><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"></path><path d="M6 18h.01"></path><path d="M10 14h.01"></path><path d="M15 6h.01"></path><path d="M18 9h.01"></path></svg> Elegir al azar
+          </button>
+          <button id="clear-selection-btn" onclick="clearSelection()" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-semibold transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg> Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Grilla de Números (Renderizada de inmediato al cargar) -->
+      <div id="tickets-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 sm:gap-2.5"></div>
+    </div>
+  </div></div></main>
+
+  <!-- Barra Flotante Inferior cuando hay números seleccionados -->
+  <div id="floating-checkout-bar" class="fixed bottom-0 inset-x-0 z-40 transform translate-y-full transition-transform duration-300 pointer-events-none">
+    <div class="max-w-3xl mx-auto px-4 pb-4 pointer-events-auto">
+      <div class="bg-slate-900 text-white rounded-3xl p-4 sm:px-6 shadow-2xl border border-slate-700/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+          <div>
+            <div class="text-xs text-slate-400 font-medium">
+              <span id="selected-count-label" class="text-rose-400 font-bold">0 números</span> seleccionados:
+            </div>
+            <div id="selected-numbers-preview" class="text-sm font-bold text-white truncate max-w-[200px] sm:max-w-[260px]">
+              -
+            </div>
+          </div>
+          <div class="sm:border-l sm:border-slate-700 sm:pl-4 text-right sm:text-left">
+            <span class="text-[11px] text-slate-400 uppercase block">Total a pagar</span>
+            <span id="selected-total-price" class="text-xl font-extrabold text-emerald-400">S/ 0.00</span>
+          </div>
+        </div>
+
+        <button onclick="openCheckoutModal()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-sm shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition animate-pulse-soft">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="message-circle" aria-hidden="true" class="lucide lucide-message-circle w-5 h-5"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
+          <span>Reservar y Enviar por WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Formulario de Reserva del Comprador -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-[fadeIn_0.2s_ease-out]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="ticket" aria-hidden="true" class="lucide lucide-ticket w-5 h-5"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M13 5v2"></path><path d="M13 17v2"></path><path d="M13 11v2"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-lg text-slate-900">Confirmar Reserva</h3>
+            <p class="text-xs text-slate-500">Rifa Pro Fondos Maite Angulo</p>
+          </div>
+        </div>
+        <button onclick="closeCheckoutModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="checkout-form" onsubmit="handleReservationSubmit(event)" class="space-y-4 mt-4">
+        <!-- Resumen de tickets -->
+        <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5">
+          <div class="flex justify-between items-center text-xs font-semibold text-rose-800 mb-1">
+            <span>Números elegidos:</span>
+            <span id="modal-ticket-count">0 tickets</span>
+          </div>
+          <div id="modal-tickets-badges" class="flex flex-wrap gap-1.5 my-2"></div>
+          <div class="flex justify-between items-center pt-2 border-t border-rose-200/60">
+            <span class="text-sm font-bold text-slate-700">Monto Total:</span>
+            <span id="modal-total-amount" class="text-lg font-extrabold text-rose-600">S/ 0.00</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tu Nombre y Apellido *</label>
+          <input type="text" id="buyer-name" required="" placeholder="Ej. María Fernández" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tu Teléfono / WhatsApp *</label>
+          <input type="tel" id="buyer-phone" required="" placeholder="Ej. 987 654 321" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500">
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4 text-amber-600 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          <span>Al confirmar, tus números quedarán <strong>Reservados</strong> y se abrirá WhatsApp para enviar el mensaje al organizador y coordinar tu Yape/Plin.</span>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeCheckoutModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            Cancelar
+          </button>
+          <button type="submit" id="submit-reservation-btn" class="w-2/3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 flex items-center justify-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-4 h-4"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg>
+            <span>Reservar y abrir WhatsApp</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Información de Ticket Ocupado (Vista Pública) -->
+  <div id="ticket-info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+      <div id="info-modal-icon" class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center"></div>
+      <h3 id="info-modal-title" class="text-xl font-extrabold text-slate-900">Número #00</h3>
+      <p id="info-modal-status" class="text-xs font-bold uppercase tracking-wider mt-1 mb-3"></p>
+      <div class="bg-slate-50 rounded-2xl p-3.5 text-sm text-slate-600 mb-4 border border-slate-100">
+        <span class="text-xs text-slate-400 block">Participante</span>
+        <strong id="info-modal-owner" class="text-slate-800 text-base">---</strong>
+      </div>
+      <button onclick="closeTicketInfoModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Panel de Administración / Organizador -->
+  <div id="admin-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/70 backdrop-blur-sm p-2 sm:p-4 flex">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      
+      <!-- Header del Panel Admin -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings" aria-hidden="true" class="lucide lucide-settings w-5 h-5 text-white"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg leading-tight">Panel del Organizador</h3>
+            <p class="text-xs text-slate-400">Gestión de rifa, pagos, premios y sorteo</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Pantalla de PIN (clave por defecto 1234 mostrada para facilitar acceso) -->
+      <div id="admin-pin-screen" class="p-8 text-center max-w-sm mx-auto my-auto hidden">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lock" aria-hidden="true" class="lucide lucide-lock w-7 h-7"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h4 class="text-lg font-extrabold text-slate-900 mb-1">Acceso al Panel Organizador</h4>
+        <p class="text-xs text-slate-500 mb-2">Ingresa la clave de acceso para gestionar la rifa.</p>
+        <div class="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-3 py-1 rounded-lg mb-4">
+          Clave por defecto: <span id="pin-hint-display" class="font-mono font-extrabold">1234</span>
+        </div>
+        <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full text-center text-2xl tracking-widest font-bold px-4 py-3 rounded-2xl border border-slate-300 mb-3 focus:outline-none focus:border-rose-500">
+        <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+          Ingresar al Panel
+        </button>
+      </div>
+
+      <!-- Contenido Principal del Panel Admin -->
+      <div id="admin-content-area" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Pestañas de navegación -->
+        <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 overflow-x-auto shrink-0">
+          <button onclick="switchAdminTab('tickets')" id="tab-btn-tickets" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 whitespace-nowrap border-transparent text-slate-500">
+            📋 Números y Pagos
+          </button>
+          <button onclick="switchAdminTab('prizes')" id="tab-btn-prizes" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+            🎁 Premios
+          </button>
+          <button onclick="switchAdminTab('config')" id="tab-btn-config" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+            ⚙️ Configuración y WhatsApp
+          </button>
+          <button onclick="switchAdminTab('backup')" id="tab-btn-backup" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 hover:text-slate-800 whitespace-nowrap border-rose-600 text-rose-600 bg-white">
+            💾 Exportar y Publicar Web
+          </button>
+          <button onclick="switchAdminTab('draw')" id="tab-btn-draw" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+            🎰 Realizar Sorteo
+          </button>
+        </div>
+
+        <!-- Cuerpo con scroll -->
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+          
+          <!-- TAB 1: NÚMEROS, PARTICIPANTES Y PAGOS -->
+          <div id="admin-tab-tickets" class="space-y-5 hidden">
+            <!-- Resumen Financiero -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                <span class="text-[11px] font-bold text-emerald-700 uppercase block">Recaudado (Pagado)</span>
+                <span id="stat-revenue" class="text-xl sm:text-2xl font-extrabold text-emerald-800">S/ 0.00</span>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                <span class="text-[11px] font-bold text-slate-500 uppercase block">Vendidos</span>
+                <span id="stat-sold" class="text-xl sm:text-2xl font-extrabold text-slate-800">0</span>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                <span class="text-[11px] font-bold text-amber-700 uppercase block">Reservados (Pend.)</span>
+                <span id="stat-reserved" class="text-xl sm:text-2xl font-extrabold text-amber-800">0</span>
+              </div>
+              <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
+                <span class="text-[11px] font-bold text-blue-700 uppercase block">Disponibles</span>
+                <span id="stat-available" class="text-xl sm:text-2xl font-extrabold text-blue-800">200</span>
+              </div>
+            </div>
+
+            <!-- Asignación Manual Rápida -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <h4 class="text-xs font-extrabold text-slate-700 uppercase mb-3 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user-plus" aria-hidden="true" class="lucide lucide-user-plus w-4 h-4 text-rose-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></svg> Registrar Venta o Reserva Manual
+              </h4>
+              <form onsubmit="handleManualAssign(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input type="text" id="manual-numbers" required="" placeholder="Números (ej. 5, 12, 30)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <input type="text" id="manual-name" required="" placeholder="Nombre completo" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <input type="text" id="manual-phone" placeholder="Teléfono (opcional)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <div class="flex gap-1.5">
+                  <select id="manual-status" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white flex-1">
+                    <option value="sold">Pagado (Vendido)</option>
+                    <option value="reserved">Reservado</option>
+                  </select>
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+                    Guardar
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Filtro y Lista de Tickets Ocupados -->
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h4 class="font-bold text-sm text-slate-800">Lista de Números Reservados y Vendidos</h4>
+                <div class="flex gap-2">
+                  <input type="text" id="admin-search-input" oninput="renderAdminTicketsTable()" placeholder="Buscar por # o nombre..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-48">
+                  <select id="admin-filter-status" onchange="renderAdminTicketsTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">
+                    <option value="all">Todos los ocupados</option>
+                    <option value="reserved">Solo Reservados (Pendientes)</option>
+                    <option value="sold">Solo Pagados (Vendidos)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto max-h-72">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead class="bg-slate-100 text-slate-600 font-bold sticky top-0">
+                      <tr>
+                        <th class="py-2.5 px-3">N°</th>
+                        <th class="py-2.5 px-3">Participante</th>
+                        <th class="py-2.5 px-3">Teléfono</th>
+                        <th class="py-2.5 px-3">Estado</th>
+                        <th class="py-2.5 px-3 text-right">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-tickets-tbody" class="divide-y divide-slate-100"><tr><td colspan="5" class="py-6 text-center text-slate-400">No hay números registrados con ese filtro.</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: GESTIÓN DE PREMIOS -->
+          <div id="admin-tab-prizes" class="hidden space-y-4">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
+              Agrega aquí los premios de la rifa cuando los tengas definidos. Se mostrarán automáticamente en la página principal para todos los participantes.
+            </div>
+
+            <form onsubmit="handleAddPrize(event)" class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="new-prize-title" required="" placeholder="Ej. 1er Premio: Canasta de víveres / S/ 200 en efectivo" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Agregar Premio
+              </button>
+            </form>
+
+            <div id="admin-prizes-list" class="space-y-2"><p class="text-xs text-slate-400 italic py-4 text-center">Aún no has agregado premios. Se muestra "Premios por confirmar / Próximamente" en la página.</p></div>
+          </div>
+
+          <!-- TAB 3: CONFIGURACIÓN GENERAL -->
+          <div id="admin-tab-config" class="hidden space-y-4">
+            <form onsubmit="handleSaveConfig(event)" class="space-y-4 max-w-xl">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Número de WhatsApp del Organizador (con código de país, Perú: 51)
+                </label>
+                <input type="text" id="cfg-whatsapp" placeholder="Ej. 51987654321" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <p class="text-[11px] text-slate-500 mt-1">Aquí llegarán los mensajes de las personas cuando reserven sus números.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                  Datos de Pago (Yape / Plin / Cuenta Bancaria)
+                </label>
+                <textarea id="cfg-payment" rows="3" placeholder="Ej. Yape / Plin: 987 654 321 (A nombre de ...)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Cantidad Total de Números
+                  </label>
+                  <select id="cfg-total-tickets" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="50">50 números (01 al 50)</option>
+                    <option value="100">100 números (01 al 100)</option>
+                    <option value="200">200 números (001 al 200)</option>
+                    <option value="300">300 números (001 al 300)</option>
+                    <option value="500">500 números (001 al 500)</option>
+                    <option value="1000">1000 números (0001 al 1000)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Clave del Panel Organizador
+                  </label>
+                  <input type="text" id="cfg-pin" maxlength="8" placeholder="Por defecto: 1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+              </div>
+
+              <button type="submit" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                Guardar Configuración
+              </button>
+            </form>
+          </div>
+
+          <!-- TAB: EXPORTAR EXCEL Y PUBLICAR EN VERCEL / NETLIFY -->
+          <div id="admin-tab-backup" class="space-y-6">
+            <!-- Bloque 1: Exportar e Importar Datos -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h4 class="font-extrabold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-spreadsheet" aria-hidden="true" class="lucide lucide-file-spreadsheet w-5 h-5 text-emerald-600"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg>
+                  <span>1. Exportar Lista de Participantes y Respaldo</span>
+                </h4>
+                <p class="text-xs text-slate-500 mt-1">
+                  Descarga el reporte de todos los números vendidos y reservados para abrirlo en Excel o guarda una copia de seguridad.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="exportTicketsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                  <span>Descargar Excel (CSV)</span>
+                </button>
+                <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="database" aria-hidden="true" class="lucide lucide-database w-4 h-4"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5V19A9 3 0 0 0 21 19V5"></path><path d="M3 12A9 3 0 0 0 21 12"></path></svg>
+                  <span>Copia de Seguridad (JSON)</span>
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" aria-hidden="true" class="lucide lucide-upload w-4 h-4"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>
+                  <span>Restaurar Copia (JSON)</span>
+                  <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+              </div>
+            </div>
+
+            <!-- Bloque 2: Descargar HTML y Guía rápida para Vercel -->
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-extrabold text-sm sm:text-base text-indigo-950 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe" aria-hidden="true" class="lucide lucide-globe w-5 h-5 text-indigo-600"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                    <span>2. Descargar para tu PC o Publicar en Internet</span>
+                  </h4>
+                  <p class="text-xs text-indigo-800/80 mt-1">
+                    Descarga el archivo listo para abrirlo en tu computadora o subirlo gratis a Vercel / Netlify.
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <button type="button" onclick="copySmartStateLink()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="link" aria-hidden="true" class="lucide lucide-link w-4 h-4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    <span>Copiar Enlace con Estado</span>
+                  </button>
+                  <button type="button" onclick="downloadStandaloneHTML()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-code" aria-hidden="true" class="lucide lucide-file-code w-4 h-4"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 12.5 8 15l2 2.5"></path><path d="m14 12.5 2 2.5-2 2.5"></path></svg>
+                    <span>Descargar index.html</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl p-4 border border-indigo-100 text-xs text-slate-700 space-y-2.5">
+                <p class="font-bold text-slate-900">Pasos rápidos para tener tu link gratis en Vercel:</p>
+                <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                  <li>Haz clic en el botón azul <strong>"Descargar index.html"</strong> de arriba y guárdalo dentro de una carpeta nueva en tu computadora (por ejemplo, llamada <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">rifa-maite</code>).</li>
+                  <li>Ingresa gratis a <strong>vercel.com</strong> (o <strong>app.netlify.com/drop</strong> si quieres arrastrar la carpeta sin crear cuenta compleja).</li>
+                  <li>En Vercel, haz clic en <strong>Add New → Project</strong> o arrastra tu carpeta <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">rifa-maite</code> directamente en la pantalla.</li>
+                  <li>En pocos segundos te dará un enlace (ej. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">rifa-maite.vercel.app</code>) listo para enviarlo por WhatsApp a todos.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: SORTEO EN VIVO / TÓMBOLA -->
+          <div id="admin-tab-draw" class="hidden text-center space-y-5 py-2">
+            <div class="max-w-md mx-auto space-y-2">
+              <h4 class="text-lg font-extrabold text-slate-900">Tómbola Digital del Sorteo</h4>
+              <p class="text-xs text-slate-500">
+                El sorteo selecciona un ganador al azar únicamente entre los números con estado <strong>Pagado (Vendido)</strong>.
+              </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 max-w-md mx-auto shadow-xl border border-slate-700">
+              <span class="text-xs uppercase tracking-widest text-amber-400 font-bold block mb-2">Número Ganador</span>
+              <div id="draw-drum-number" class="text-6xl sm:text-7xl font-black tracking-tight text-white my-3 font-mono">
+                --
+              </div>
+              <div id="draw-drum-winner" class="text-sm sm:text-base font-semibold text-emerald-400 min-h-[24px]">
+                Listo para girar
+              </div>
+            </div>
+
+            <button id="spin-draw-btn" onclick="startRaffleDraw()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-200 transition inline-flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-5 h-5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+              <span>¡Sortear Ganador Ahora!</span>
+            </button>
+
+            <div id="draw-history-box" class="max-w-md mx-auto text-left pt-4 border-t border-slate-100 hidden">
+              <h5 class="text-xs font-bold uppercase text-slate-500 mb-2">Ganadores de esta sesión:</h5>
+              <ul id="draw-history-list" class="space-y-1.5 text-sm"></ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Lógica de la Aplicación -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configuración global de entorno
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'rifa-maite-angulo';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    // Estado en memoria sincronizado con Firestore (y respaldo inmediato en memoria)
+    const TICKET_PRICE = 10;
+    let raffleConfig = {
+      totalTickets: 200,
+      organizerWhatsapp: "51",
+      paymentInfo: "Yape / Plin: (Configurar en Panel Organizador)\nTitular: Familia Maite Angulo\nCosto: S/ 10.00 por número",
+      adminPin: "1234",
+      prizes: [] // Inicialmente vacío según lo solicitado
+    };
+
+    // Mapa de tickets: { "1": { number: 1, status: 'reserved'|'sold', name: '...', phone: '...', updatedAt: ... } }
+    let ticketsData = {};
+    // Selección actual del comprador (Set de números enteros)
+    let selectedNumbers = new Set();
+    // Filtro de estado actual en la grilla ('all' | 'available' | 'reserved' | 'sold')
+    let gridStatusFilter = 'all';
+    // Estado de desbloqueo del panel de administración
+    let isAdminUnlocked = false;
+    const STORAGE_KEY_CFG = 'rifa_maite_cfg_v1';
+    const STORAGE_KEY_TIX = 'rifa_maite_tix_v1';
+
+    // Cargar estado guardado localmente o desde enlace inteligente (#data=...)
+    function loadPersistedState() {
+      try {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#data=')) {
+          const encoded = hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const shared = JSON.parse(jsonStr);
+          if (shared && shared.c) raffleConfig = { ...raffleConfig, ...shared.c };
+          if (shared && shared.t) ticketsData = shared.t;
+          return;
+        }
+      } catch (e) {
+        console.warn("No se pudo leer estado desde URL:", e);
+      }
+
+      try {
+        const savedCfg = window.localStorage.getItem(STORAGE_KEY_CFG);
+        const savedTix = window.localStorage.getItem(STORAGE_KEY_TIX);
+        if (savedCfg) raffleConfig = { ...raffleConfig, ...JSON.parse(savedCfg) };
+        if (savedTix) ticketsData = JSON.parse(savedTix);
+      } catch (e) {
+        console.warn("Almacenamiento local no disponible:", e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(raffleConfig));
+        window.localStorage.setItem(STORAGE_KEY_TIX, JSON.stringify(ticketsData));
+      } catch (e) {
+        // Ignorar si el navegador restringe almacenamiento en iframe
+      }
+    }
+
+    // Inicializar iconos Lucide
+    lucide.createIcons();
+
+    // Sistema de notificaciones Toast (sin alert)
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300 transform translate-y-0`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    };
+
+    // Inicialización de Firebase y Autenticación (sin bloquear el renderizado de la grilla)
+    async function initApp() {
+      // 0. Cargar datos guardados en PC o desde enlace compartido
+      loadPersistedState();
+      // 1. Renderizar inmediatamente la cuadrícula del 001 al 200 en pantalla
+      renderAll();
+
+      if (!firebaseConfig) {
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Autenticar primero antes de suscribirse a Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            setupRealtimeListeners();
+          }
+        });
+      } catch (err) {
+        console.error("Error inicializando conexión en tiempo real:", err);
+      }
+    }
+
+    // Escuchar cambios en tiempo real (Configuración y Tickets)
+    function setupRealtimeListeners() {
+      if (!db || !currentUser) return;
+
+      // RULE 1: Rutas estrictas bajo /artifacts/{appId}/public/data/...
+      const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_settings', 'main');
+      onSnapshot(configDocRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          raffleConfig = {
+            totalTickets: Number(data.totalTickets) || 200,
+            organizerWhatsapp: data.organizerWhatsapp !== undefined ? data.organizerWhatsapp : "51",
+            paymentInfo: data.paymentInfo || "Yape / Plin: (Pendiente de configurar por el organizador)",
+            adminPin: data.adminPin !== undefined ? data.adminPin : "1234",
+            prizes: Array.isArray(data.prizes) ? data.prizes : []
+          };
+        } else {
+          // Crear documento inicial por defecto si no existe
+          setDoc(configDocRef, raffleConfig).catch(e => console.error(e));
+        }
+        renderAll();
+      }, (error) => {
+        console.error("Error escuchando configuración:", error);
+      });
+
+      // Colección pública de tickets
+      const ticketsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets');
+      onSnapshot(ticketsColRef, (snapshot) => {
+        const updatedMap = {};
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d && d.number) {
+            updatedMap[d.number] = d;
+            // Si un número que el usuario tenía seleccionado fue ocupado por alguien más, quitarlo de su selección
+            if (selectedNumbers.has(Number(d.number))) {
+              selectedNumbers.delete(Number(d.number));
+              showToast(`El número #${formatTicketNum(d.number)} acaba de ser reservado por otra persona.`, "warning");
+            }
+          }
+        });
+        ticketsData = updatedMap;
+        renderAll();
+      }, (error) => {
+        console.error("Error escuchando tickets:", error);
+      });
+    }
+
+    // Formatear número con ceros a la izquierda (001 al 100, o 0001 si es 1000)
+    function formatTicketNum(num) {
+      const padLen = raffleConfig.totalTickets >= 1000 ? 4 : 3;
+      return String(num).padStart(padLen, '0');
+    }
+
+    // Renderizar premios en la vista pública
+    function renderPublicPrizes() {
+      const container = document.getElementById('prizes-list-public');
+      if (!container) return;
+
+      if (!raffleConfig.prizes || raffleConfig.prizes.length === 0) {
+        container.innerHTML = `
+          <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-2xl p-4 text-center">
+            <p class="text-xs sm:text-sm font-semibold text-amber-800">Premios por confirmar / Próximamente</p>
+            <p class="text-[11px] text-amber-700/80 mt-0.5">El organizador anunciará los premios muy pronto.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = raffleConfig.prizes.map((p, idx) => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50/60 border border-amber-100">
+          <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-rose-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+            ${idx + 1}°
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHtml(p)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Renderizar datos de pago en la vista pública
+    function renderPaymentInfo() {
+      const el = document.getElementById('public-payment-text');
+      if (el) {
+        el.textContent = raffleConfig.paymentInfo || 'Yape / Plin: (Pendiente de configurar por el organizador)';
+      }
+    }
+
+    // Renderizar toda la interfaz
+    function renderAll() {
+      saveLocalState();
+      renderPublicPrizes();
+      renderPaymentInfo();
+      renderTicketsGrid();
+      updateCountersAndProgress();
+      updateFloatingCheckoutBar();
+      renderAdminPanelData();
+      lucide.createIcons();
+    }
+
+    // Cambiar filtro de estado de la cuadrícula
+    window.setGridStatusFilter = function(status) {
+      gridStatusFilter = status;
+      const styles = {
+        all: { active: 'bg-slate-800 text-white border-slate-800', inactive: 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200' },
+        available: { active: 'bg-emerald-600 text-white border-emerald-600', inactive: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-200' },
+        reserved: { active: 'bg-amber-500 text-white border-amber-500', inactive: 'bg-amber-50 text-amber-800 hover:bg-amber-100 border-amber-300' },
+        sold: { active: 'bg-slate-700 text-white border-slate-700', inactive: 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-300' }
+      };
+
+      ['all', 'available', 'reserved', 'sold'].forEach(key => {
+        const btn = document.getElementById(`filter-pill-${key}`);
+        if (!btn) return;
+        btn.className = `filter-pill flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition ${key === status ? styles[key].active : styles[key].inactive}`;
+      });
+
+      renderTicketsGrid();
+    };
+
+    // Renderizar grilla de números
+    function renderTicketsGrid() {
+      const grid = document.getElementById('tickets-grid');
+      if (!grid) return;
+      const searchVal = document.getElementById('search-ticket-input').value.trim().toLowerCase();
+      let html = '';
+
+      for (let i = 1; i <= raffleConfig.totalTickets; i++) {
+        const formatted = formatTicketNum(i);
+        if (searchVal && !formatted.includes(searchVal) && !String(i).includes(searchVal)) {
+          continue;
+        }
+
+        const ticket = ticketsData[i];
+        const ticketState = ticket ? ticket.status : 'available';
+
+        if (gridStatusFilter !== 'all' && ticketState !== gridStatusFilter) {
+          continue;
+        }
+
+        const isSelected = selectedNumbers.has(i);
+
+        let btnClasses = '';
+        let badgeHtml = '';
+
+        if (ticket && ticket.status === 'sold') {
+          // Vendido / Pagado (Azul oscuro / pizarra)
+          btnClasses = 'bg-slate-800 text-white border-slate-900 cursor-pointer opacity-90';
+          badgeHtml = `<span class="text-[9px] uppercase tracking-tighter font-bold text-slate-300 block leading-none mt-0.5">Vendido</span>`;
+        } else if (ticket && ticket.status === 'reserved') {
+          // Reservado / Pendiente (Amarillo)
+          btnClasses = 'bg-amber-100 text-amber-900 border-amber-400 hover:bg-amber-200 cursor-pointer';
+          badgeHtml = `<span class="text-[9px] uppercase tracking-tighter font-bold text-amber-700 block leading-none mt-0.5">Reserv.</span>`;
+        } else if (isSelected) {
+          // Seleccionado por el usuario actual
+          btnClasses = 'bg-rose-600 text-white border-rose-700 shadow-md shadow-rose-200 scale-105 font-extrabold cursor-pointer';
+          badgeHtml = `<span class="text-[9px] uppercase tracking-tighter font-bold text-rose-100 block leading-none mt-0.5">Elegido</span>`;
+        } else {
+          // Disponible (Blanco / Verde claro)
+          btnClasses = 'bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 border-emerald-200 hover:border-emerald-400 shadow-xs cursor-pointer';
+          badgeHtml = `<span class="text-[9px] font-semibold text-emerald-600 block leading-none mt-0.5">S/ 10</span>`;
+        }
+
+        html += `
+          <button type="button" onclick="handleTicketClick(${i})" 
+            class="ticket-btn border-2 rounded-2xl py-2.5 px-1 flex flex-col items-center justify-center select-none ${btnClasses}">
+            <span class="text-sm sm:text-base font-extrabold leading-none">${formatted}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }
+
+      if (!html) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-sm text-slate-400">No hay números que coincidan con el filtro seleccionado.</div>`;
+      } else {
+        grid.innerHTML = html;
+      }
+    }
+
+    // Actualizar contadores y barra de progreso
+    function updateCountersAndProgress() {
+      let soldCount = 0;
+      let reservedCount = 0;
+
+      for (let i = 1; i <= raffleConfig.totalTickets; i++) {
+        const t = ticketsData[i];
+        if (t) {
+          if (t.status === 'sold') soldCount++;
+          else if (t.status === 'reserved') reservedCount++;
+        }
+      }
+
+      const occupiedTotal = soldCount + reservedCount;
+      const availableCount = Math.max(0, raffleConfig.totalTickets - occupiedTotal);
+
+      const totalEl = document.getElementById('count-total');
+      if (totalEl) totalEl.textContent = raffleConfig.totalTickets;
+      document.getElementById('count-available').textContent = availableCount;
+      document.getElementById('count-selected').textContent = selectedNumbers.size;
+      document.getElementById('count-reserved').textContent = reservedCount;
+      document.getElementById('count-sold').textContent = soldCount;
+
+      const pct = Math.min(100, Math.round((occupiedTotal / raffleConfig.totalTickets) * 100));
+      document.getElementById('hero-progress-text').textContent = `${occupiedTotal} / ${raffleConfig.totalTickets} (${pct}%)`;
+      document.getElementById('hero-progress-bar').style.width = `${pct}%`;
+    }
+
+    // Manejar clic en un número de la grilla
+    window.handleTicketClick = function(num) {
+      const ticket = ticketsData[num];
+      if (ticket) {
+        // Mostrar modal informativo de quién lo tiene
+        openTicketInfoModal(ticket);
+        return;
+      }
+
+      if (selectedNumbers.has(num)) {
+        selectedNumbers.delete(num);
+      } else {
+        selectedNumbers.add(num);
+      }
+
+      renderTicketsGrid();
+      updateCountersAndProgress();
+      updateFloatingCheckoutBar();
+    };
+
+    // Elegir un número disponible al azar
+    window.selectRandomAvailable = function() {
+      const avail = [];
+      for (let i = 1; i <= raffleConfig.totalTickets; i++) {
+        if (!ticketsData[i] && !selectedNumbers.has(i)) {
+          avail.push(i);
+        }
+      }
+      if (avail.length === 0) {
+        showToast("¡Ya no quedan más números disponibles!", "warning");
+        return;
+      }
+      const randomPick = avail[Math.floor(Math.random() * avail.length)];
+      selectedNumbers.add(randomPick);
+      showToast(`¡Número #${formatTicketNum(randomPick)} agregado a tu selección!`, "success");
+      renderTicketsGrid();
+      updateCountersAndProgress();
+      updateFloatingCheckoutBar();
+    };
+
+    window.clearSelection = function() {
+      selectedNumbers.clear();
+      renderTicketsGrid();
+      updateCountersAndProgress();
+      updateFloatingCheckoutBar();
+    };
+
+    window.filterTickets = function() {
+      renderTicketsGrid();
+    };
+
+    // Actualizar barra flotante inferior
+    function updateFloatingCheckoutBar() {
+      const bar = document.getElementById('floating-checkout-bar');
+      const clearBtn = document.getElementById('clear-selection-btn');
+      const count = selectedNumbers.size;
+
+      if (count > 0) {
+        bar.classList.remove('translate-y-full');
+        clearBtn.classList.remove('hidden');
+        const sorted = Array.from(selectedNumbers).sort((a, b) => a - b);
+        const formattedList = sorted.map(n => `#${formatTicketNum(n)}`).join(', ');
+        document.getElementById('selected-count-label').textContent = `${count} ${count === 1 ? 'número' : 'números'}`;
+        document.getElementById('selected-numbers-preview').textContent = formattedList;
+        document.getElementById('selected-total-price').textContent = `S/ ${(count * TICKET_PRICE).toFixed(2)}`;
+      } else {
+        bar.classList.add('translate-y-full');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    // Modal de información de ticket ocupado
+    function openTicketInfoModal(ticket) {
+      const modal = document.getElementById('ticket-info-modal');
+      const iconBox = document.getElementById('info-modal-icon');
+      const statusEl = document.getElementById('info-modal-status');
+
+      document.getElementById('info-modal-title').textContent = `Número #${formatTicketNum(ticket.number)}`;
+      document.getElementById('info-modal-owner').textContent = ticket.name || 'Participante Anónimo';
+
+      if (ticket.status === 'sold') {
+        iconBox.className = 'w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-slate-100 text-slate-600';
+        iconBox.innerHTML = `<i data-lucide="check-circle-2" class="w-7 h-7"></i>`;
+        statusEl.className = 'text-xs font-bold uppercase tracking-wider mt-1 mb-3 text-slate-500';
+        statusEl.textContent = 'Vendido / Pagado';
+      } else {
+        iconBox.className = 'w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-amber-100 text-amber-600';
+        iconBox.innerHTML = `<i data-lucide="clock" class="w-7 h-7"></i>`;
+        statusEl.className = 'text-xs font-bold uppercase tracking-wider mt-1 mb-3 text-amber-600';
+        statusEl.textContent = 'Reservado (Pendiente de pago)';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    window.closeTicketInfoModal = function() {
+      const modal = document.getElementById('ticket-info-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // Modal de Checkout (Reserva)
+    window.openCheckoutModal = function() {
+      if (selectedNumbers.size === 0) return;
+      const sorted = Array.from(selectedNumbers).sort((a, b) => a - b);
+      document.getElementById('modal-ticket-count').textContent = `${sorted.length} ${sorted.length === 1 ? 'ticket' : 'tickets'}`;
+      document.getElementById('modal-total-amount').textContent = `S/ ${(sorted.length * TICKET_PRICE).toFixed(2)}`;
+      
+      document.getElementById('modal-tickets-badges').innerHTML = sorted.map(n => 
+        `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">#${formatTicketNum(n)}</span>`
+      ).join('');
+
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeCheckoutModal = function() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // Guardar reserva en Firebase (o en memoria si aún no conecta) y abrir WhatsApp
+    window.handleReservationSubmit = async function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const numsToReserve = Array.from(selectedNumbers).sort((a, b) => a - b);
+
+      if (!name || !phone || numsToReserve.length === 0) return;
+
+      const btn = document.getElementById('submit-reservation-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span>Guardando reserva...</span>`;
+
+      try {
+        // Verificar nuevamente que ninguno haya sido tomado
+        for (const num of numsToReserve) {
+          if (ticketsData[num]) {
+            throw new Error(`El número #${formatTicketNum(num)} ya fue reservado por alguien más.`);
+          }
+        }
+
+        // Actualizar estado local inmediatamente
+        numsToReserve.forEach(num => {
+          ticketsData[num] = {
+            number: num,
+            status: 'reserved',
+            name: name,
+            phone: phone,
+            updatedAt: Date.now()
+          };
+        });
+
+        // Guardar cada número en Firestore si está conectado
+        if (db && currentUser) {
+          const promises = numsToReserve.map(num => {
+            const ticketRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(num));
+            return setDoc(ticketRef, ticketsData[num]);
+          });
+          await Promise.all(promises);
+        }
+
+        const formattedNums = numsToReserve.map(n => `#${formatTicketNum(n)}`).join(', ');
+        const totalSoles = (numsToReserve.length * TICKET_PRICE).toFixed(2);
+
+        // Limpiar selección y cerrar modal
+        selectedNumbers.clear();
+        document.getElementById('buyer-name').value = '';
+        document.getElementById('buyer-phone').value = '';
+        closeCheckoutModal();
+        renderAll();
+
+        showToast("¡Números reservados! Abriendo WhatsApp...", "success");
+
+        // Construir mensaje para WhatsApp del organizador
+        const message = `*¡Hola! Quiero participar en la Gran Rifa Pro Fondos para el Tratamiento Médico de Maite Angulo*\n\n` +
+                        `- *Nombre:* ${name}\n` +
+                        `- *Teléfono:* ${phone}\n` +
+                        `- *Números elegidos:* ${formattedNums}\n` +
+                        `- *Total a pagar:* S/ ${totalSoles}\n\n` +
+                        `Enseguida envío mi comprobante de Yape/Plin. ¡Muchas gracias!`;
+
+        const cleanWa = (raffleConfig.organizerWhatsapp || '').replace(/\D/g, '');
+        const waUrl = cleanWa.length >= 9
+          ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(message)}`
+          : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+        window.open(waUrl, '_blank');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Ocurrió un error al reservar. Intenta nuevamente.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Reservar y abrir WhatsApp</span>`;
+        lucide.createIcons();
+      }
+    };
+
+    // Compartir enlace de la rifa por WhatsApp (incluye estado actual si es una URL web)
+    function buildSmartShareUrl() {
+      const baseUrl = window.location.href.split('#')[0];
+      if (baseUrl.startsWith('file:')) {
+        return baseUrl;
+      }
+      try {
+        const payload = JSON.stringify({ c: raffleConfig, t: ticketsData });
+        const encoded = btoa(unescape(encodeURIComponent(payload)));
+        return `${baseUrl}#data=${encoded}`;
+      } catch (e) {
+        return baseUrl;
+      }
+    }
+
+    window.copySmartStateLink = function() {
+      const smartUrl = buildSmartShareUrl();
+      if (smartUrl.startsWith('file:')) {
+        showToast("Estás abriendo el archivo desde tu PC (file://). Para enviar un link por WhatsApp, súbelo a Vercel/Netlify o usa el botón Compartir de arriba.", "warning");
+        return;
+      }
+      const tempInput = document.createElement('textarea');
+      tempInput.value = smartUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast("Enlace con el estado actual copiado. ¡Pégalo en WhatsApp!", "success");
+    };
+
+    window.shareRaffleWhatsApp = function() {
+      const shareUrl = buildSmartShareUrl();
+      if (shareUrl.startsWith('file:')) {
+        showToast("Estás abriendo el archivo desde tu PC (file:///). Para que tus contactos lo abran en su celular, primero súbelo gratis a GitHub Pages o Cloudflare Pages.", "warning");
+        return;
+      }
+      const msg = `*¡Ayudemos juntos a Maite Angulo!*\n\n` +
+                  `Te invito a participar en la *Gran Rifa Pro Fondos para su tratamiento médico*.\n` +
+                  `- *Valor del número:* S/ 10.00\n` +
+                  `- *Fecha del sorteo:* 15 de diciembre de 2026\n\n` +
+                  `Elige tus números disponibles aquí:\n${shareUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // Copiar datos de pago al portapapeles
+    window.copyPaymentInfo = function() {
+      const text = raffleConfig.paymentInfo;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast("Datos de pago copiados al portapapeles", "success");
+    };
+
+    // ==========================================
+    // LÓGICA DEL PANEL DE ADMINISTRACIÓN
+    // ==========================================
+    window.openAdminModal = function(initialTab = 'tickets') {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (raffleConfig.adminPin && !isAdminUnlocked) {
+        document.getElementById('admin-pin-screen').classList.remove('hidden');
+        document.getElementById('admin-content-area').classList.add('hidden');
+        document.getElementById('admin-pin-input').value = '';
+        const hintEl = document.getElementById('pin-hint-display');
+        if (hintEl && raffleConfig.adminPin === '1234') {
+          hintEl.parentElement.classList.remove('hidden');
+        } else if (hintEl) {
+          hintEl.parentElement.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('admin-pin-screen').classList.add('hidden');
+        document.getElementById('admin-content-area').classList.remove('hidden');
+        switchAdminTab(initialTab);
+        renderAdminPanelData();
+      }
+      lucide.createIcons();
+    };
+
+    window.closeAdminModal = function() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.verifyAdminPin = function() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === raffleConfig.adminPin) {
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-screen').classList.add('hidden');
+        document.getElementById('admin-content-area').classList.remove('hidden');
+        renderAdminPanelData();
+        showToast("Acceso concedido al panel de organizador", "success");
+      } else {
+        showToast("PIN incorrecto", "error");
+      }
+    };
+
+    window.switchAdminTab = function(tabName) {
+      ['tickets', 'prizes', 'config', 'backup', 'draw'].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('border-rose-600', 'text-rose-600', 'bg-white');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('border-rose-600', 'text-rose-600', 'bg-white');
+          btn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+    };
+
+    function renderAdminPanelData() {
+      // Estadísticas
+      let sold = 0;
+      let reserved = 0;
+      Object.values(ticketsData).forEach(t => {
+        if (t.number <= raffleConfig.totalTickets) {
+          if (t.status === 'sold') sold++;
+          else if (t.status === 'reserved') reserved++;
+        }
+      });
+
+      document.getElementById('stat-revenue').textContent = `S/ ${(sold * TICKET_PRICE).toFixed(2)}`;
+      document.getElementById('stat-sold').textContent = sold;
+      document.getElementById('stat-reserved').textContent = reserved;
+      document.getElementById('stat-available').textContent = Math.max(0, raffleConfig.totalTickets - sold - reserved);
+
+      // Rellenar formulario de configuración
+      document.getElementById('cfg-whatsapp').value = raffleConfig.organizerWhatsapp || '';
+      document.getElementById('cfg-payment').value = raffleConfig.paymentInfo || '';
+      document.getElementById('cfg-total-tickets').value = String(raffleConfig.totalTickets || 200);
+      document.getElementById('cfg-pin').value = raffleConfig.adminPin || '';
+
+      renderAdminTicketsTable();
+      renderAdminPrizesList();
+    }
+
+    // Lista editable de premios en el Panel Organizador
+    function renderAdminPrizesList() {
+      const container = document.getElementById('admin-prizes-list');
+      if (!container) return;
+
+      if (!raffleConfig.prizes || raffleConfig.prizes.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">Aún no has agregado premios. Se muestra "Premios por confirmar / Próximamente" en la página.</p>`;
+        return;
+      }
+
+      container.innerHTML = raffleConfig.prizes.map((p, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}°
+            </span>
+            <span class="text-sm font-semibold text-slate-800">${escapeHtml(p)}</span>
+          </div>
+          <button type="button" onclick="removePrize(${idx})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" title="Eliminar premio">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Tabla de tickets ocupados en admin
+    window.renderAdminTicketsTable = function() {
+      const tbody = document.getElementById('admin-tickets-tbody');
+      const search = document.getElementById('admin-search-input').value.trim().toLowerCase();
+      const filterStatus = document.getElementById('admin-filter-status').value;
+
+      const list = Object.values(ticketsData)
+        .filter(t => t.number <= raffleConfig.totalTickets)
+        .sort((a, b) => a.number - b.number)
+        .filter(t => {
+          if (filterStatus !== 'all' && t.status !== filterStatus) return false;
+          if (search) {
+            const numStr = formatTicketNum(t.number);
+            const matchNum = numStr.includes(search) || String(t.number).includes(search);
+            const matchName = (t.name || '').toLowerCase().includes(search);
+            return matchNum || matchName;
+          }
+          return true;
+        });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No hay números registrados con ese filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const isSold = t.status === 'sold';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">#${formatTicketNum(t.number)}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(t.name || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(t.phone || '-')}</td>
+            <td class="py-2.5 px-3">
+              ${isSold 
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">Pagado</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Reservado</span>`
+              }
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              ${!isSold ? `
+                <button onclick="confirmTicketPayment(${t.number})" title="Confirmar Pago" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                  ✓ Confirmar Pago
+                </button>
+              ` : `
+                <button onclick="revertTicketToReserved(${t.number})" title="Marcar como pendiente" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold text-xs transition">
+                  Pendiente
+                </button>
+              `}
+              <button onclick="releaseTicket(${t.number})" title="Liberar número" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold text-xs transition">
+                Liberar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // Acciones de administrador sobre tickets
+    window.confirmTicketPayment = async function(num) {
+      if (ticketsData[num]) {
+        ticketsData[num].status = 'sold';
+        ticketsData[num].updatedAt = Date.now();
+        renderAll();
+      }
+      if (db && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(num));
+          await updateDoc(ref, { status: 'sold', updatedAt: Date.now() });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      showToast(`Pago confirmado para el número #${formatTicketNum(num)}`, "success");
+    };
+
+    window.revertTicketToReserved = async function(num) {
+      if (ticketsData[num]) {
+        ticketsData[num].status = 'reserved';
+        ticketsData[num].updatedAt = Date.now();
+        renderAll();
+      }
+      if (db && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(num));
+          await updateDoc(ref, { status: 'reserved', updatedAt: Date.now() });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      showToast(`Número #${formatTicketNum(num)} marcado como reservado`, "info");
+    };
+
+    window.releaseTicket = async function(num) {
+      delete ticketsData[num];
+      renderAll();
+      if (db && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(num));
+          await deleteDoc(ref);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      showToast(`Número #${formatTicketNum(num)} liberado y disponible nuevamente`, "success");
+    };
+
+    // Asignación manual desde el panel admin
+    window.handleManualAssign = async function(e) {
+      e.preventDefault();
+
+      const rawNums = document.getElementById('manual-numbers').value;
+      const name = document.getElementById('manual-name').value.trim();
+      const phone = document.getElementById('manual-phone').value.trim();
+      const status = document.getElementById('manual-status').value;
+
+      const parsedNums = rawNums.split(/[\s,;-]+/)
+        .map(s => parseInt(s, 10))
+        .filter(n => !isNaN(n) && n >= 1 && n <= raffleConfig.totalTickets);
+
+      if (parsedNums.length === 0) {
+        showToast(`Ingresa números válidos entre 1 y ${raffleConfig.totalTickets}`, "warning");
+        return;
+      }
+
+      parsedNums.forEach(num => {
+        ticketsData[num] = {
+          number: num,
+          status: status,
+          name: name,
+          phone: phone,
+          updatedAt: Date.now()
+        };
+      });
+      renderAll();
+
+      if (db && currentUser) {
+        try {
+          const promises = parsedNums.map(num => {
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(num));
+            return setDoc(ref, ticketsData[num]);
+          });
+          await Promise.all(promises);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      document.getElementById('manual-numbers').value = '';
+      document.getElementById('manual-name').value = '';
+      document.getElementById('manual-phone').value = '';
+      showToast(`${parsedNums.length} número(s) registrados correctamente`, "success");
+    };
+
+    // Gestión de Premios
+    window.handleAddPrize = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-prize-title');
+      const val = input.value.trim();
+      if (!val) return;
+
+      raffleConfig.prizes = [...(raffleConfig.prizes || []), val];
+      input.value = '';
+      renderAll();
+
+      if (db && currentUser) {
+        try {
+          const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_settings', 'main');
+          await setDoc(configDocRef, raffleConfig, { merge: true });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      showToast("Premio agregado a la lista", "success");
+    };
+
+    window.removePrize = async function(index) {
+      raffleConfig.prizes = raffleConfig.prizes.filter((_, idx) => idx !== index);
+      renderAll();
+
+      if (db && currentUser) {
+        try {
+          const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_settings', 'main');
+          await setDoc(configDocRef, raffleConfig, { merge: true });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      showToast("Premio eliminado", "info");
+    };
+
+    // Guardar Configuración General
+    window.handleSaveConfig = async function(e) {
+      e.preventDefault();
+
+      raffleConfig.organizerWhatsapp = document.getElementById('cfg-whatsapp').value.trim();
+      raffleConfig.paymentInfo = document.getElementById('cfg-payment').value.trim();
+      raffleConfig.totalTickets = parseInt(document.getElementById('cfg-total-tickets').value, 10) || 200;
+      raffleConfig.adminPin = document.getElementById('cfg-pin').value.trim();
+
+      renderAll();
+
+      if (db && currentUser) {
+        try {
+          const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_settings', 'main');
+          await setDoc(configDocRef, raffleConfig, { merge: true });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      showToast("Configuración guardada correctamente", "success");
+    };
+
+    // ==========================================
+    // EXPORTAR CSV (EXCEL), RESPALDO JSON Y HTML PARA VERCEL
+    // ==========================================
+    window.exportTicketsCSV = function() {
+      const rows = [
+        ["Numero", "Estado", "Participante", "Telefono", "Monto (S/)"]
+      ];
+
+      for (let i = 1; i <= raffleConfig.totalTickets; i++) {
+        const t = ticketsData[i];
+        const numFormatted = formatTicketNum(i);
+        if (t) {
+          const estadoLabel = t.status === 'sold' ? 'Pagado (Vendido)' : 'Reservado (Pendiente)';
+          const monto = t.status === 'sold' ? TICKET_PRICE : 0;
+          rows.push([
+            `#${numFormatted}`,
+            estadoLabel,
+            `"${(t.name || '').replace(/"/g, '""')}"`,
+            `"${(t.phone || '').replace(/"/g, '""')}"`,
+            monto
+          ]);
+        } else {
+          rows.push([`#${numFormatted}`, "Disponible", "", "", 0]);
+        }
+      }
+
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `rifa-maite-angulo-participantes.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Archivo Excel (CSV) descargado", "success");
+    };
+
+    window.exportBackupJSON = function() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        config: raffleConfig,
+        tickets: ticketsData
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `respaldo-rifa-maite-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Copia de seguridad descargada", "success");
+    };
+
+    window.importBackupJSON = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !parsed.tickets) {
+          throw new Error("El archivo no tiene un formato de respaldo válido.");
+        }
+
+        if (parsed.config) {
+          raffleConfig = { ...raffleConfig, ...parsed.config };
+        }
+        ticketsData = parsed.tickets || {};
+        renderAll();
+
+        if (db && currentUser) {
+          const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_settings', 'main');
+          await setDoc(configDocRef, raffleConfig, { merge: true });
+          const promises = Object.values(ticketsData).map(t => {
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'raffle_tickets', String(t.number));
+            return setDoc(ref, t);
+          });
+          await Promise.all(promises);
+        }
+
+        showToast("Copia de seguridad restaurada con éxito", "success");
+      } catch (err) {
+        showToast(err.message || "Error al leer el archivo de respaldo", "error");
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    window.downloadStandaloneHTML = function() {
+      const docClone = document.documentElement.cloneNode(true);
+      // Limpiar nodos dinámicos temporales antes de exportar el HTML limpio
+      const gridEl = docClone.querySelector('#tickets-grid');
+      if (gridEl) gridEl.innerHTML = '';
+      const toastEl = docClone.querySelector('#toast-container');
+      if (toastEl) toastEl.innerHTML = '';
+
+      const fullHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "index.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Archivo index.html descargado para Vercel / Netlify", "success");
+    };
+
+    // Tómbola / Sorteo Aleatorio entre números PAGADOS
+    window.startRaffleDraw = function() {
+      const paidTickets = Object.values(ticketsData).filter(t => t.status === 'sold' && t.number <= raffleConfig.totalTickets);
+      
+      if (paidTickets.length === 0) {
+        showToast("No hay números con estado 'Pagado' para realizar el sorteo.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById('spin-draw-btn');
+      const numDisplay = document.getElementById('draw-drum-number');
+      const winnerDisplay = document.getElementById('draw-drum-winner');
+
+      btn.disabled = true;
+      winnerDisplay.textContent = "Mezclando tickets pagados...";
+      winnerDisplay.className = "text-sm sm:text-base font-semibold text-amber-300 min-h-[24px]";
+
+      let ticks = 0;
+      const maxTicks = 28;
+      const interval = setInterval(() => {
+        const randomSample = paidTickets[Math.floor(Math.random() * paidTickets.length)];
+        numDisplay.textContent = `#${formatTicketNum(randomSample.number)}`;
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          const finalWinner = paidTickets[Math.floor(Math.random() * paidTickets.length)];
+          numDisplay.textContent = `#${formatTicketNum(finalWinner.number)}`;
+          winnerDisplay.textContent = `🎉 ¡Ganador/a: ${finalWinner.name}! 🎉`;
+          winnerDisplay.className = "text-base sm:text-lg font-extrabold text-emerald-400 min-h-[24px]";
+          btn.disabled = false;
+
+          // Añadir al historial de la sesión
+          const historyBox = document.getElementById('draw-history-box');
+          const historyList = document.getElementById('draw-history-list');
+          historyBox.classList.remove('hidden');
+          const li = document.createElement('li');
+          li.className = "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center";
+          li.innerHTML = `<span class="font-bold text-slate-800">${escapeHtml(finalWinner.name)}</span><span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-extrabold text-xs">Ticket #${formatTicketNum(finalWinner.number)}</span>`;
+          historyList.prepend(li);
+        }
+      }, 80);
+    };
+
+    // Escapar HTML para seguridad
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Arrancar aplicación
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</body></html>
